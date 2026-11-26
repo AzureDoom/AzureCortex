@@ -5,12 +5,14 @@ import com.azure.azurecortex.api.behavior.BehaviorResult;
 import com.azure.azurecortex.api.blackboard.Blackboard;
 import com.azure.azurecortex.runtime.CooldownTracker;
 
+import java.util.*;
+
 /**
- * A decorator {@link BehaviorNode} that only consults {@code child} while a given cooldown key is ready, returning
- * {@link BehaviorResult#none()} otherwise.
- * <p>
- * Use this to keep an expensive or noisy branch (a periodic scan, a rarely-eligible attack) from being re-evaluated
- * every single tick.
+ * A decorator that only evaluates its child when the
+ * configured cooldown requirements are satisfied.
+ *
+ * <p>Supports a single cooldown or multiple cooldowns
+ * using ALL or ANY matching.
  *
  * @param <E> the agent type
  * @param <G> the mod-defined goal-type enum
@@ -18,19 +20,63 @@ import com.azure.azurecortex.runtime.CooldownTracker;
 @SuppressWarnings("unused")
 public final class CooldownGate<E, G> implements BehaviorNode<E, G> {
 
-    private final String cooldownKey;
-
+    private final List<String> cooldownKeys;
+    private final CooldownMatch match;
     private final BehaviorNode<E, G> child;
 
+    /**
+     * Creates a gate requiring one cooldown to be ready.
+     */
     public CooldownGate(String cooldownKey, BehaviorNode<E, G> child) {
-        this.cooldownKey = cooldownKey;
-        this.child = child;
+        this(CooldownMatch.ALL, child, cooldownKey);
+    }
+
+    /**
+     * Creates a gate requiring all supplied cooldowns
+     * to be ready.
+     */
+    public CooldownGate(BehaviorNode<E, G> child, String... cooldownKeys) {
+        this(CooldownMatch.ALL, child, cooldownKeys);
+    }
+
+    /**
+     * Creates a gate using the specified matching mode.
+     *
+     * @param match ALL or ANY matching
+     * @param child child behavior node
+     * @param cooldownKeys cooldown keys to check
+     */
+    public CooldownGate(CooldownMatch match, BehaviorNode<E, G> child, String... cooldownKeys) {
+        this.match = Objects.requireNonNull(match, "match");
+        this.child = Objects.requireNonNull(child, "child");
+        this.cooldownKeys = Collections.unmodifiableList(
+                new ArrayList<>(Arrays.asList(cooldownKeys))
+        );
+
+        if (this.cooldownKeys.isEmpty()) {
+            throw new IllegalArgumentException("At least one cooldown key is required");
+        }
     }
 
     @Override
     public BehaviorResult<E, G> tick(E agent, Blackboard blackboard, CooldownTracker cooldowns) {
-        if (cooldowns.isOnCooldown(cooldownKey))
+        boolean ready;
+
+        switch (match) {
+            case ALL:
+                ready = cooldownKeys.stream().allMatch(cooldowns::ready);
+                break;
+            case ANY:
+                ready = cooldownKeys.stream().anyMatch(cooldowns::ready);
+                break;
+            default:
+                throw new IllegalStateException("Unexpected cooldown match: " + match);
+        }
+
+        if (!ready) {
             return BehaviorResult.none();
+        }
+
         return child.tick(agent, blackboard, cooldowns);
     }
 }
