@@ -54,4 +54,27 @@ public final class CooldownTracker {
     public void set(String key, int ticks) {
         cooldowns.put(key, ticks);
     }
+
+    /**
+     * Returns the remaining duration of a cooldown in ticks.
+     *
+     * @param key the cooldown key
+     * @return remaining ticks, or 0 if no cooldown is active
+     */
+    public int getRemainingTicks(String key) {
+        return cooldowns.getOrDefault(key, 0);
+    }
+
+    /**
+     * Sets a cooldown only if the requested duration is
+     * longer than the existing remaining duration.
+     *
+     * @param key the cooldown key
+     * @param ticks the proposed cooldown duration
+     */
+    public void setIfLonger(String key, int ticks) {
+        if (ticks > getRemainingTicks(key)) {
+            set(key, ticks);
+        }
+    }
 }
