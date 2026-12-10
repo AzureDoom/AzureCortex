@@ -66,10 +66,9 @@ public final class CooldownTracker {
     }
 
     /**
-     * Sets a cooldown only if the requested duration is
-     * longer than the existing remaining duration.
+     * Sets a cooldown only if the requested duration is longer than the existing remaining duration.
      *
-     * @param key the cooldown key
+     * @param key   the cooldown key
      * @param ticks the proposed cooldown duration
      */
     public void setIfLonger(String key, int ticks) {

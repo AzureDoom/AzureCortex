@@ -1,19 +1,17 @@
 package com.azure.azurecortex.behavior.decorator;
 
+import java.util.List;
+import java.util.Objects;
+
 import com.azure.azurecortex.api.behavior.BehaviorNode;
 import com.azure.azurecortex.api.behavior.BehaviorResult;
 import com.azure.azurecortex.api.blackboard.Blackboard;
 import com.azure.azurecortex.runtime.CooldownTracker;
 
-import java.util.List;
-import java.util.Objects;
-
 /**
- * A decorator that only evaluates its child when the
- * configured cooldown requirements are satisfied.
- *
- * <p>Supports a single cooldown or multiple cooldowns
- * using ALL or ANY matching.
+ * A decorator that only evaluates its child when the configured cooldown requirements are satisfied.
+ * <p>
+ * Supports a single cooldown or multiple cooldowns using ALL or ANY matching.
  *
  * @param <E> the agent type
  * @param <G> the mod-defined goal-type enum
@@ -22,7 +20,9 @@ import java.util.Objects;
 public final class CooldownGate<E, G> implements BehaviorNode<E, G> {
 
     private final List<String> cooldownKeys;
+
     private final CooldownMatch match;
+
     private final BehaviorNode<E, G> child;
 
     /**
@@ -33,8 +33,7 @@ public final class CooldownGate<E, G> implements BehaviorNode<E, G> {
     }
 
     /**
-     * Creates a gate requiring all supplied cooldowns
-     * to be ready.
+     * Creates a gate requiring all supplied cooldowns to be ready.
      */
     public CooldownGate(BehaviorNode<E, G> child, String... cooldownKeys) {
         this(CooldownMatch.ALL, child, cooldownKeys);
@@ -43,8 +42,8 @@ public final class CooldownGate<E, G> implements BehaviorNode<E, G> {
     /**
      * Creates a gate using the specified matching mode.
      *
-     * @param match ALL or ANY matching
-     * @param child child behavior node
+     * @param match        ALL or ANY matching
+     * @param child        child behavior node
      * @param cooldownKeys cooldown keys to check
      */
     public CooldownGate(CooldownMatch match, BehaviorNode<E, G> child, String... cooldownKeys) {

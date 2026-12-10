@@ -50,14 +50,14 @@ if (keyPropsFile.exists()) {
             client = true
             server = true
         }
-        modrinth {
-            projectId = project.modrinthID
-            accessToken = releaseProp.getProperty('modrinthKey')
-            minecraftVersions.add("${minecraft_version}")
-            requires {
-                slug = "fabric-api"
-            }
-            environment = CLIENT_AND_SERVER
-        }
+//        modrinth {
+//            projectId = project.modrinthID
+//            accessToken = releaseProp.getProperty('modrinthKey')
+//            minecraftVersions.add("${minecraft_version}")
+//            requires {
+//                slug = "fabric-api"
+//            }
+//            environment = CLIENT_AND_SERVER
+//        }
     }
 }
