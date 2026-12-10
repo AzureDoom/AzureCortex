@@ -1,6 +1,7 @@
 package com.azure.azurecortex.platform;
 
 import net.minecraft.core.Registry;
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -43,7 +44,7 @@ public class NeoForgeCommonRegistry implements CommonRegistry {
         return AzureCortexNeoForge.itemDeferredRegister.registerItem(
             registryName,
             properties -> new SpawnEggItem(
-                properties.spawnEgg(entityType.get())
+                properties.spawns(entityType.get()).dispensed(DispenseBehaviorIds.SPAWN_EGG)
             )
         );
     }

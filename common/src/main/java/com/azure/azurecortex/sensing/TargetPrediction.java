@@ -71,7 +71,8 @@ public final class TargetPrediction {
         if (horizSpeed < minSpeed)
             return lastSeenPos;
 
-        var predictionDistance = Mth.clamp(horizSpeed * elapsed, minDistance, maxDistance);
+        var travelled = horizSpeed * elapsed;
+        var predictionDistance = travelled < minDistance ? minDistance : Math.min(travelled, maxDistance);
         var dirX = lastSeenVelocity.x / horizSpeed;
         var dirZ = lastSeenVelocity.z / horizSpeed;
 

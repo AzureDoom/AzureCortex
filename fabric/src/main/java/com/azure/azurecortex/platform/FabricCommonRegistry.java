@@ -2,6 +2,7 @@ package com.azure.azurecortex.platform;
 
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.Registry;
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -50,7 +51,8 @@ public class FabricCommonRegistry implements CommonRegistry {
         var item = new SpawnEggItem(
             new Item.Properties()
                 .setId(key)
-                .spawnEgg(entityType.get())
+                .spawns(entityType.get())
+                .dispensed(DispenseBehaviorIds.SPAWN_EGG)
         );
 
         Registry.register(
